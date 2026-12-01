@@ -2486,6 +2486,34 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None. D141 stays open; no design document changed.
 
+## Entry 129 (30 Nov 2026): is everything from this line of work in the repository? An audit
+
+**Premise.** The researcher: "Have you pushed all of our work and thinking and ideation to the repo as ledger entries or anything so this conversations thoughts and insights and justifications stay durable as files?"
+
+**Checked.** Branch `claude/theory-first-restructure`, local and remote at the same commit (8aded22), working tree clean. Every turn of the conversation since Entry 111 has a history entry, with the researcher's statements quoted in his words where they set direction (Entries 112, 115, 117, 118, 120, 123, 124).
+
+**Where each thing lives.**
+
+| What | File |
+|---|---|
+| The mechanism and its exact properties | [weight_lookup.md](weight_lookup.md) (sections 8, 9 added in this line); tests `tests/test_weight_lookup.py` (U1–U8), `test_weight_mixing.py` (W1–W9), `test_binding.py` (B0–B5, with their failed first runs in the docstring) |
+| Each question, answer, correction and failure, in order | this file, Entries 112–128 |
+| The idea as four claims, the gap, open decisions D139 and D141 | [LEDGER.md](LEDGER.md): direction updates of 18 and 23 Nov; ideas I38, I39; lessons L60–L64 |
+| The design and its four reviews | `experiments/theory/lookup/DESIGN.md` (revision 6, not run); `review/review_design*.md` |
+| Prior art, per paper with read depth, and what is still not found | [literature.md](literature.md): sections of 18, 20 and 23 Nov; `review/review_literature_128.md` |
+| The visualiser on trained matrices | `experiments/theory/lookup/viz_model.py`, `viz_model.json`, `viz_page.html`; published copy at https://claude.ai/artifact/5nGRWL2VJYDZV2Jr1K3TVb (private to the researcher; the repository copy is the durable one) |
+
+**Found outside the repository, now added.**
+1. *The reviewer's probe scripts and results behind Entries 121–122* (the one-seed removals 0.454 → 0.272 / 0.325 / 0.093, the stage-C probe, the exact checks of the binding constructions). They had sat for ten days in a scratch directory that a restart clears. Now in `experiments/theory/lookup/review/probes_rev4/`, unedited, labelled as one-seed probes and not readings.
+2. *The raw per-wave reading notes of Entry 128* (about 41 kB; more numbers per paper than literature.md keeps). Now in `docs/reading_notes/entry128_deep_search.md`, unedited, with a header naming the three notes the review corrected.
+3. *The visualiser's published address*, which no file recorded (table above).
+
+**Not in the repository, by choice or by nature.** The Python environment and caches. The exact wording of chat answers where an entry records their content. The fetched pages themselves: the notes hold what a summarising reader returned from them, with links. Reading notes for the passes of Entries 118 and 126 were never kept apart from literature.md. The session transcript.
+
+**Fault.** Item 1: numbers in the record rested on scripts that were not in the record. Lesson L64.
+
+**Decisions.** None. D139 and D141 remain open; nothing in DESIGN revision 6 has been run.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
