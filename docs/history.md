@@ -2514,6 +2514,27 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None. D139 and D141 remain open; nothing in DESIGN revision 6 has been run.
 
+## Entry 130 (2 Dec 2026): several key-value caches in one conversation, writes routed by a lookup
+
+**Premise.** The researcher: "can you help me think through the idea of a single agent conversation maintaining multiple kv caches and appending different outputs to different kv caches at token generation time by some context dependent lookup? has that been done". A conceptual question; nothing run.
+
+**How it sits in the programme.** Entry 117's map: a static block is a lookup of learned parameters by the state; attention is a lookup of context activations. The lookup block routed *reads from a bank of weights*. This idea routes *writes into a bank of contexts*: the same move on attention's memory instead of the block's. It is a side idea (I40), not a stage of any design.
+
+**The idea, taken apart.** A cache entry for a token is computed from everything the token attended to. "Which cache" therefore holds two choices: what a token reads when it is computed, and who may read it afterwards. Several caches are one cache and a mask. Three forms follow, by which choice is routed: (A) routed reads over one store; (B) separate growing threads, merged later; (C) routed writes into a fixed bank of slots.
+
+**Has it been done.** Searched before answering, in three vocabularies (serving systems, sparse attention, slot memories): fourteen searches, fifteen papers, read depth in [literature.md](literature.md) (last section). Each form exists: (A) Routing Transformer 2020, Mixture of Contexts 2025, a learned per-token gate 2026, the model declaring its own mask 2024 and 2026; (B) Multiverse and Hogwild 2025, Context-Folding 2025, MEMENTO 2026; (C) Entity Networks 2016, Raven and two others 2026. **Not found:** a learned lookup, apart from the model's own tags or tool calls, that appends each span to one of several growing token caches of one agent and chooses which caches each step reads. One pass, not reviewed; by lessons L61–L62 this line is weak.
+
+**What the literature says to think about.**
+1. *Masking is not isolation.* MEMENTO: after a block is removed, the summary's entries still carry it (15 points lost when recomputed without it). A cache is separate only if its tokens were computed apart.
+2. *Span, not token.* Every working thread system routes spans; a token cut off from its predecessor cannot continue the text. Systems that route per token keep a local window always and route only the long-range part.
+3. *Writes are not symmetric with reads.* A wrong read costs a step; a wrong write is permanent ("no read rule can recover skipped information"). Learned write gates hurt when everything matters.
+4. *The gate collapses,* as in Entry 128's section G: to never attending, or onto few slots; fixes are forcing and noise.
+5. *Reading across caches computed apart works* with a correctable offset, untrained (Hogwild, KVComm); positions need a rule.
+6. *The competitor is the model itself.* Its emitted tag or tool call is already a context-dependent lookup, trained by the ordinary loss and readable. A separate lookup has to do something that cannot: act below the span, without spending tokens, or per layer and head.
+7. *The address can be the content.* Mixture of Contexts addresses a chunk by the mean of its own keys with no router parameters: the "bank addressed by its own contents" of the lookup design, for contexts.
+
+**Decisions.** None. Recorded as idea I40. D139 and D141 unchanged.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
