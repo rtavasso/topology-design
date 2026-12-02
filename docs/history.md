@@ -2535,6 +2535,26 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None. Recorded as idea I40. D139 and D141 unchanged.
 
+## Entry 131 (2 Dec 2026): a growing store of caches, read by attention, consolidated in sleep
+
+**Premise.** The researcher, continuing Entry 130: "it is an abstraction of rag i guess? but it seems like doing embedding retrieval for semantic relevance is a crude approximation of maintaining relevant context, when kv cache is really a sort of in context weight finetuning of the base model, and we try to do all this system prompt or skill retrieval for constrianing its behavior in the way we want, but building long running agents with coherence doesnt mean having them fully attend to a trillion tokens over the course of your entire life, but at each moment being able to retrieve the kv cache that properly constrains its behavior to the task at hand with the knowledge it needs, not as a rag step but as some sort attention module over stored kv caches, and as you use a model, the number of kv caches increase, and maybe a meta model consolidates them in a sleep phase. has this been done". Conceptual; nothing run.
+
+**Searched before answering.** Eleven searches, sixteen papers, read depth in [literature.md](literature.md) (last section); one pass, not reviewed; one page not fetched.
+
+**Each premise holds and each part is built.** A cache is a fine-tune: trained caches match full context at 38.6× less memory and beat a LoRA of equal size (Cartridges 2025). Stored key-values read by the model's own queries: Memorizing Transformers 2022, LongMem 2023. A store between text and weights with a cost rule for what belongs in it: Memory³ 2024. Per-session caches as long-term memory: KV-LTM, 16 Nov 2026, a design with no measurements. A network that compacts a cache in one pass: Still and SD-Cache 2026. Sleep phases: two 2026 papers, into weights. Skills as stored latents: two 2026 papers. **Not found:** the loop as one working system — growth with use, selection of whole caches by attention for usefulness, merging of many caches across sessions by a learned model offline. Weak, by L61–L62.
+
+**What the papers say the idea has to get past.**
+1. *Size.* A raw cache is about 30,000 times its text (0.34–3.6 TB against 49 MB per user-year). The stored thing has to be a trained or compacted cache; consolidation is the mechanism, not an addition.
+2. *A cache belongs to one set of weights.* Change the model and the store is void. The text must stay as the record, and the cache is a derived form of it.
+3. *Caches made apart do not know each other.* Concatenating them loses accuracy until the model is trained for it; the newest design refuses to join them at all. Trained caches do concatenate.
+4. *Matching is not usefulness.* Attention over a store fetches rare names and definitions. A skill or instruction is not similar to the moment it governs. Every skill system found selects with an embedder; a pool with learned keys needs forcing to keep its selections varied. This is the routing-training problem of this repository again.
+5. *Repeated consolidation destroys.* One learned consolidator falls to 1.7 % after four rewrites. Exact detail needs the unconsolidated tier kept behind the consolidated one.
+6. *Addresses and contents separate.* In trained caches the keys hardly move and can be swapped between caches; the values hold the content. A fixed shared set of addresses with stored values is the lookup block's shape.
+
+**On "an abstraction of RAG".** Memory³ gives the frame: three stores ordered by cost — text (cheap to write, dear to read), key-values, weights (dear to write, free to read) — and knowledge placed by how often it is used. Retrieval-augmented generation is the text tier with an outside addresser. The researcher's proposal is the middle tier with the model's own addresser, and consolidation is movement up the tiers.
+
+**Decisions.** None. Idea I40 extended.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
