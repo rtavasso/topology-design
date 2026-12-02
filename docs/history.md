@@ -2572,6 +2572,30 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None.
 
+## Entry 133 (2 Dec 2026): how cartridges are made; a model that would make them from a store
+
+**Premise.** The researcher: "the cartridge line of work is along my line of thinking i guess. read their paper in more detail, specifically about generating them. maybe as a cartridge model operating over kv caches and interpolating between them w attn? that runs async to main ar model and replaces cartridge intermittently based on current model needs." Reading and thinking; nothing run.
+
+**Read.** The Cartridges preprint complete, its conference version to 69 %, five further papers; details in [literature.md](literature.md), last section.
+
+**How a cartridge is made, in one paragraph.** Trainable keys and values for p virtual tokens at every layer of a frozen model, started from the real cache of the corpus's first p tokens (random start: 29.9 against 55.3), the first token frozen for stability. The model questions itself about random chunks of the corpus from five generic seed prompts, and the cache is trained so that the model with only the cache predicts what the model with the chunk in context predicts (KL at every position). Half an hour on eight GPUs; two to four orders of magnitude more compute than reading the corpus once. Since then: the same result without gradient training by matching attention outputs and mass on reference queries (keys selected, values solved by least squares; 2026), and by a network trained once (Still; 2026).
+
+**Correction to Entries 131 and 132.** I told the researcher twice that trained caches concatenate. The original paper hedged ("we stop short of the stronger claim"), and Cartridges at Scale (2026), which I had not read, finds that cartridges trained in isolation collapse when many are combined: 26.0 against 77.8 with joint training on distractors. Fixed in place in literature.md.
+
+**The proposal, part by part.** Each part has a neighbour: a model that emits a cache (Still, SD-Cache); attention-weighted interpolation of stored prompts (ATTEMPT 2022); rebuilding a small working cache when the model's queries drift (RefreshKV 2024); hundreds of stored cartridges selected by an embedder (Cartridges at Scale). **Not found:** one model that builds the working cartridge from a store, conditioned on the main model's current queries, asynchronously. Weak: one unreviewed pass, and one adjacent paper refused three fetches.
+
+**Thinking recorded.**
+1. *Interpolation has an exact part and an inexact part.* Keys are a cache's read side, values its write side. Mixing values over shared keys mixes outputs exactly, per layer (Entry 115's rule; test W7's shape); mixing keys does not. Attention Matching is built on this, and trained cartridges nearly share keys. So a cartridge model would *select* keys and *mix* values: the lookup block's division again.
+2. *The model's needs are observable.* Compaction needs reference queries as a stand-in for future ones; a model running beside the main one has the actual recent queries. RefreshKV's trigger is exactly their drift. This is fetching by the model's own queries, at the grain of a block of text and not a token.
+3. *Rebuild from the store, never from the last cartridge.* Repeatedly rewriting a consolidated memory destroyed it in SD-Cache (1.7 % after four rewrites).
+4. *Swapping under a running generation is inexact but tolerated* (RefreshKV; Memory³ swaps every 64 tokens): tokens already generated keep entries computed under the old cartridge.
+5. *Two known failures to design against:* isolation-trained pieces collapse when combined, so the store's entries must be trained to coexist; a loaded cartridge disturbs unrelated behaviour, so "load nothing" has to be an available choice.
+6. *The teacher is the unsolved part.* Every method here trains against a teacher with the right text in context. Over a lifetime store, which text is right for this moment is the question itself. This is Entry 131's point 4 and this repository's routing problem.
+
+**Failure of mine.** The correction above: a hedged result reported without its hedge, twice. Lesson L65.
+
+**Decisions.** None. Idea I40 extended.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
