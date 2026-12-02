@@ -2555,6 +2555,23 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None. Idea I40 extended.
 
+## Entry 132 (2 Dec 2026): "is this just RAG, caching the cache?"
+
+**Premise.** The researcher, on Entry 131: "the point of the kv cache is to put more pressure on low speed read disks instead of ram, we are just moving things around, the tradeoff of compression is expected, but drives are cheap and we just need to fetch these kv caches intermittently and then move them to ram. is this actually just rag just caching the kv cache? like attention retrieval is jsut rag? is we are fetching kv caches with qkv, that's just rag?" Conceptual; no new search; nothing run.
+
+**Conceded.** Entry 131 made size the first constraint and called consolidation "the mechanism, not an addition". For one user that was overstated: 0.34–3.6 TB a year fits on a cheap drive. Entry 131's second constraint also shrinks if the text is kept: a model change costs one re-read of about 11 million tokens a year.
+
+**But the trade is not disk against memory.** Storing a cache instead of its text saves the *re-reading*, nothing else. Rough arithmetic of mine, not measured: at about 130 kB per token (KV-LTM's figure for an 8B model), a 150 MB/s disk delivers about 1,100 tokens of cache a second and a 5 GB/s drive about 38,000; TurboRAG measured an 8,192-token prefill at 0.71 s on one GPU for a 7B model, about 11,500 tokens a second. On a slow disk, keeping the text and re-reading it is roughly ten times faster than loading the cache; on a fast drive the cache wins by about three.
+
+**The answer given.**
+1. *Whole caches fetched by a key and loaded:* yes, retrieval-augmented generation with the reading done in advance (TurboRAG, cache-augmented generation and KV-LTM are exactly this). At best equal in quality to re-reading the text, a little worse when caches made apart are joined.
+2. *"Attention retrieval is just RAG":* the relation runs the other way. Attention is retrieval, soft and trained; RAG is a hard, separately trained pre-filter placed in front of it. Fetching per token with the model's own queries from an index is sparse attention over a very long context, and RAG is its crudest approximation. They lie on one axis, set by three things: who addresses (an embedder trained for similarity, or the model's queries trained by its own loss), how often (once a turn, or every token in every head), and what is stored (text, or the result of having read it in its original context).
+3. *What is not RAG under any reading:* an addresser trained for usefulness at the scale of the whole store (the model's queries were trained to find things inside one context, not among millions of entries from unrelated ones), and consolidation that yields caches no text would produce (trained caches). Both are learning problems. The disk-and-memory part is engineering that exists.
+
+**Where this leaves idea I40.** The lifetime form reduces to sparse attention over everything the agent has read, with the index on disk. Its content beyond existing systems is the trained addresser and the consolidated cache.
+
+**Decisions.** None.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
