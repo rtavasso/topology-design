@@ -2596,6 +2596,27 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None. Idea I40 extended.
 
+## Entry 134 (3 Dec 2026): "in-context finetunes generated and accumulated per user"
+
+**Premise.** The researcher: "i think of this basically as in-context finetunes generated and accumulated at inference time per user, basically generating loras for llms given individual user's usage and tasks and history". A framing of idea I40; nothing run.
+
+**Read.** Five searches, eight papers, depth in [literature.md](literature.md) (last section); one pass, not reviewed.
+
+**The framing is right and it names an existing field.** Stated as LoRAs per user it has been done several ways since 2024: a LoRA trained per user (2024); a LoRA generated from a user profile in half a second (2025); context compiled into a LoRA in one pass from the model's own activations (Generative Adapter 2025, Doc-to-LoRA 2026), with streaming accumulation in the first; a user's history segments pooled into a LoRA by a small memory (DPPM 2026); nightly consolidation of the day's conversations into a LoRA (2026: 80.4 % against 36.8 % for repeated summarisation, 90.1 % with everything in context).
+
+**One recipe, two containers.** Cartridges, Still and Doc-to-LoRA train the same thing: make the model *with the artefact* predict what the model *with the text in context* predicts. Whether the artefact is a cache or a low-rank weight change is a choice of container; Doc-to-LoRA's appendix emits a prefix from the same machinery. Two consequences: the artefact cannot exceed the in-context model (it moves context into parameters and adds no capability), and its errors are the model's own, consolidated.
+
+**Where "cache = LoRA" stops being true.**
+1. *What it can hold.* A prefix rescales the model's attention over content and adds a bias; it cannot make a new attention pattern (Petrov et al.: 0 % where fine-tuning gets 85 %, where a rank-1 LoRA gets 92 %). Knowledge, preferences and selection among things the model can already do fit in a cache; a new skill does not. Toy models, and proved for one parameterisation.
+2. *When it acts.* A cache entry acts only where a query matches its key: a fine-tune that carries its own address. A LoRA changes the function for every input and needs something outside it to decide when it applies. Measured both ways: a trained cache hurt unrelated tasks less than a LoRA of equal size; Doc-to-LoRA falls below the base model on unrelated queries.
+3. *What it costs to use.* A cache is attended on every token and held in memory; a merged LoRA is free. Memory³'s ordering: how often a thing is used decides the container.
+
+**The finding closest to this repository.** Per-user LoRAs trained independently turn out to share most of their structure (32 directions hold 54–68 % of update energy), and the 2026 method built on that keeps a shared bank of 32 low-rank factors, picks four per request by the user's history and the query, and stores eight numbers per user. Accumulation per user as selection from a shared bank and not as private weights: the lookup block, arrived at from personalisation.
+
+**Standing of idea I40.** In the LoRA container, per-user generation and accumulation at inference is a field with working systems. In the cache container the parts exist (Entries 130–133) and the loop sketched in Entry 133 was not found. The open parts are unchanged: an addresser trained for usefulness, and entries that coexist.
+
+**Decisions.** None.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.
