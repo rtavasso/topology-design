@@ -2617,6 +2617,26 @@ Contrasts fixed in advance (ratio of held-out errors, paired over splits): the r
 
 **Decisions.** None.
 
+## Entry 135 (3 Dec 2026): what a latent buys over a text skill
+
+**Premise.** The researcher: "this is more like moving skills or behavior constraints in an llm to in context cache which acts like a finetune, but not constraining the cache to be tied to actual text? not sure what the benfit of that is rather than just text, unless we can show that creating these cartridges is better than a text based skill which gets turne dinto tokens, like this sort of depends on continuous latents somehow being more advantageous than discrete sequences of tokens (skills)". Conceptual; nothing run.
+
+**Read.** Head-to-head numbers from two 2026 papers, two older ones on soft prompts; [literature.md](literature.md), last section. One pass, not reviewed.
+
+**The answer depends on what the latent is trained to do.**
+1. *Trained to imitate the model that read the text* (the cartridge recipe). The text is the ceiling. The benefit is cost alone: tens of positions for thousands of tokens, and material too long for the window. Cost becomes quality in one case: a long skill text can leave the model worse than no skill (6.7 against 10.3 in one test), and a compact form does not.
+2. *Trained on outcomes, the text only a starting point.* Then it can pass the text, because it has seen data the text's author did not put into words. Measured: ahead on question answering (75.7 against 71.2; 64.5 against 52.0), behind on multi-step agent tasks in one paper (28.2 against 52.5; 71.6 against 79.1), ahead in another (74.3 against 52.9). This is the 2021 prompt-tuning result again, and it shows that training on data beats writing a description; it does not show that continuity is what helps.
+
+**What can be said in principle.** Every text skill is one point in the space of caches (its own cache). So on any training objective the best cache of a given length is at least as good as the best text of that length, and gradients can search for it where text search has none. That guarantee is on the objective, not on new cases. Useful caches lie near real ones (random starts fail), and a working latent can sit beside text that says the opposite, so its content cannot be read off. Text and latent prefixes have the same kind of power (Petrov et al.): both select and bias what the model can already do.
+
+**What text has that a latent lacks.** It is written without training, including by the agent itself; read jointly with other skills for free; readable and editable; valid for the next model. Each published latent-skill system keeps the text as the record.
+
+**A way to hold it.** Text is the source, the latent is a build of it for one model: smaller and faster, sometimes improved by optimising against outcomes, void when the model changes, kept only alongside the source.
+
+**Where this points for idea I40.** The case for latents is weakest for skills (short, articulable, composed often) and strongest for what cannot be written briefly: a large body of accumulated material, or behaviour for which there is outcome data and no good description. The Cartridges evidence is of the first kind (corpora of 100K–484K tokens), not skills.
+
+**Decisions.** None.
+
 ## Template for future entries
 
 Date, premise, evidence (with run or test links), argument, decisions, rejected alternatives, expected falsifiers.

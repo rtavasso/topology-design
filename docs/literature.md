@@ -726,3 +726,26 @@ The researcher's framing: "in-context finetunes generated and accumulated at inf
 | Off-topic harm | measured, smaller (54.3 against 45.3 in Cartridges) | measured (Doc-to-LoRA below base model) |
 
 Not read: the last 30 % of Petrov et al.; the last 23 % of Sui et al.; *Deep Personalization: Continuous Context* (Nov 2026); SPRInG (2026); *Continual Low-Rank Adapters* (ICLR 2026); *Encode Once, Answer Many* (2026); LatentSkill (2026); Text-to-LoRA; Per-Pcs; *Instant Weight-Space Consolidation* (2026).
+
+### Is a trained latent better than a text skill? (read 3 Dec 2026; history Entry 135)
+
+The researcher's doubt about idea I40: a cache not tied to any text only pays if continuous latents beat discrete token sequences for skills and behaviour constraints. Two searches; two papers re-read for the head-to-head numbers, three new; one re-read refused (SkillMem, a pending permission). Not reviewed.
+
+- [**Tao et al. (2026), *SoftSkill*.**](https://arxiv.org/pdf/2606.20333) (first 91 %, re-read). 32 soft tokens, **initialised from the skill text's embeddings and then trained on ground-truth answers or successful trajectories**, not on imitating the model that read the text. Against an optimised text skill of 400–2,000 tokens: SearchQA 75.7 against 71.2; LiveMath 64.5 against 52.0; DocVQA 89.9 against 89.0. **On agent tasks it loses: spreadsheets 28.2 against 52.5, ALFWorld 71.6 against 79.1.** "Optimization turns an initialization into a skill"; "compression is behavioral rather than lexical". "Not directly portable across models": projected to another model, one skill falls below no skill at all. "They do not show that soft skills compose, route, or transfer across related tasks." The text is kept "for authoring, retrieval, and provenance".
+- [**(2026), *LatentSkill*.**](https://arxiv.org/pdf/2606.06087) (complete). A hypernetwork compiles a skill document into a LoRA, then trains on teacher trajectories. ALFWorld 74.3 against 52.9 for the text skill in context (43.6 without); search QA 35.6 against 32.6, losing two of seven sets (25.6 against 38.4). On a new domain the **text skill is below no skill** (6.7 against 10.3) and the latent above (23.9): long skill prompts "may dilute attention to the current state and admissible actions". A third of the prefill tokens. More robust to an injected instruction (38.6 against 8.6). Summing two skills' adapters "may over-amplify common behavior"; a component-wise merge is needed.
+- [**Lester, Al-Rfou & Constant (EMNLP 2021), *The Power of Scale for Parameter-Efficient Prompt Tuning*.**](https://ar5iv.labs.arxiv.org/html/2104.08691) (first 55 %). The old form of the same result: a soft prompt trained on task labels beats written or searched text prompts by a wide margin and matches full fine-tuning at the largest model size; starting from real token embeddings helps small models and stops mattering at scale; better than fine-tuning under domain shift on most sets.
+- [**Khashabi et al. (NAACL 2022), *Prompt Waywardness*.**](https://ar5iv.labs.arxiv.org/html/2112.08348) (first 53 %). A soft prompt can solve a task within about 2 % of the best one while sitting next to **any chosen text, even a contradictory one**. What a latent does cannot be read from the text it is near.
+- From the earlier sections: a cartridge distilled from the model-with-text matches it at 38.6× less memory and cannot exceed it; random initialisation fails (29.9 against 55.3); a prefix can only rescale attention and add a bias (Petrov et al.), which is equally true of text, since text is a prefix.
+
+| | Text skill | Trained latent |
+|---|---|---|
+| Made by | writing; no training; the model can write its own | training, or a compiler trained once per base model |
+| Quality when the latent only imitates the model-with-text | the ceiling | at most equal |
+| Quality when the latent is trained on outcomes | — | higher on question answering; lower on two of three multi-step agent tasks in one paper, higher in another |
+| Cost at use | hundreds to thousands of tokens on every call | tens of positions, or none |
+| Long skills | can fall below no skill | unaffected |
+| Readable, editable | yes | no; the nearest text can say the opposite |
+| Survives a change of model | yes | no |
+| Several at once | read jointly for free | not shown for soft tokens; LoRAs need special merging; cartridges need joint training |
+
+Not read: SkillMem's numbers again; *Anchor* (still refused); KV-Skill (Han et al. 2026); prompt optimisers against soft prompts on equal data (*Prompt and Parameter Co-Optimization*, 2025; found, not read); the second halves of Lester et al. and Khashabi et al.
